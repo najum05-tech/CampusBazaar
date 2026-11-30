@@ -56,6 +56,7 @@ import EditBenefit from "./pages/Admin/EditBenefit";
 import AdminSettings from "./pages/Admin/AdminSettings";
 
 const sellerOnly = (node) => <RoleRoute allow={['Seller']}>{node}</RoleRoute>;
+const sellerOrBuyer = (node) => <RoleRoute allow={['Buyer', 'Seller']}>{node}</RoleRoute>;
 const adminOnly  = (node) => <RoleRoute allow={['Admin']}>{node}</RoleRoute>;
 const signedIn   = (node) => <RoleRoute allow={['Buyer', 'Seller', 'Admin']}>{node}</RoleRoute>;
 
@@ -79,12 +80,12 @@ export const router = createBrowserRouter([
     { path: '/buyer/dashboard', element: <RoleRoute allow={['Buyer']}><Dashboard /></RoleRoute> },
     { path: '/seller/dashboard', element: sellerOnly(<Dashboard />) },
 
-    // Seller-only listing management
-    { path: '/dashboard/add-product', element: sellerOnly(<AddProduct />) },
-    { path: '/dashboard/listings', element: sellerOnly(<Listings />) },
-    { path: '/dashboard/product/:id', element: sellerOnly(<ViewProduct />) },
-    { path: '/dashboard/product/:id/edit', element: sellerOnly(<EditProduct />) },
-    { path: '/dashboard/product/:id/delete', element: sellerOnly(<DeleteProduct />) },
+    // Buyer/Seller listing management
+    { path: '/dashboard/add-product', element: sellerOrBuyer(<AddProduct />) },
+    { path: '/dashboard/listings', element: sellerOrBuyer(<Listings />) },
+    { path: '/dashboard/product/:id', element: sellerOrBuyer(<ViewProduct />) },
+    { path: '/dashboard/product/:id/edit', element: sellerOrBuyer(<EditProduct />) },
+    { path: '/dashboard/product/:id/delete', element: sellerOrBuyer(<DeleteProduct />) },
     { path: '/dashboard/profile', element: signedIn(<UpdateProfile />) },
 
     // Admin-only

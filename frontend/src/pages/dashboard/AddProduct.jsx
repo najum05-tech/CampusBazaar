@@ -57,6 +57,8 @@ const productSchema = z.object({
 
 export default function AddProduct() {
   const [images, setImages] = useState([]);
+  const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState("");
   const navigate = useNavigate();
 
   const {
@@ -72,20 +74,29 @@ export default function AddProduct() {
   };
 
   async function handleMySubmissionFormFunction(data) {
+    setSubmitError("");
+    setSubmitSuccess("");
     try {
         const imageData = await Promise.all(
-          images.map((image) => new Promise((resolve) => {
+          images.map((image) => new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error);
             reader.readAsDataURL(image);
           }))
         );
-        await handleMyAddProductFunction({ ...data, images: imageData });
-        navigate("/dashboard/listings");
+        const response = await handleMyAddProductFunction({ ...data, images: imageData });
+        if (response.status === 201) {
+          setSubmitSuccess(response.data?.message || "Product added successfully.");
+          setTimeout(() => navigate("/dashboard/listings"), 800);
+        } else {
+          setSubmitError(response.data?.message || "Failed to add product. Please try again.");
+        }
     } catch (error) {
         console.error(
             error.response?.data?.message || error.message
         );
+        setSubmitError(error.response?.data?.message || "Failed to add product. Please try again.");
     }
 }
 
@@ -99,6 +110,7 @@ export default function AddProduct() {
 
         <form className="product-form" onSubmit={handleSubmit(handleMySubmissionFormFunction)}>
           {submitError && <p className="error">{submitError}</p>}
+          {submitSuccess && <p className="success-message">{submitSuccess}</p>}
 
           <div className="form-group">
             <label>Product Title</label>

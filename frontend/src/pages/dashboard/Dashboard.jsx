@@ -25,7 +25,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (role !== "Seller") return;
+    if (role !== "Seller" && role !== "Buyer") return;
     handleGetMyProductsFunction()
       .then((response) => setProducts(response.data))
       .catch((error) => console.error(error.response?.data?.message || error.message));
@@ -108,7 +108,7 @@ export default function Dashboard() {
 
         <div className="dashboard-left">
 
-          {role === "Seller" && (
+          {(role === "Seller" || role === "Buyer") && (
           <section className="dashboard-section">
             <div className="section-top">
               <h2>Your Recent Listings</h2>
@@ -244,10 +244,16 @@ export default function Dashboard() {
           <section className="quick-actions">
 
             <h2>Quick Actions</h2>
-            {role === "Seller" ? (
+            {(role === "Seller" || role === "Buyer") ? (
               <>
                 <Link to="/dashboard/add-product" className="quick-action primary"><i className="bi bi-plus-lg"></i>Post a New Listing</Link>
                 <Link to="/dashboard/listings" className="quick-action"><i className="bi bi-box"></i>View My Listings</Link>
+                {role === "Buyer" && (
+                  <>
+                    <button className="quick-action"><i className="bi bi-heart"></i>Saved Items</button>
+                    <button className="quick-action"><i className="bi bi-bag-check"></i>My Orders</button>
+                  </>
+                )}
               </>
             ) : (
               <>

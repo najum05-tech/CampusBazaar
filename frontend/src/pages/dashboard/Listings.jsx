@@ -6,14 +6,25 @@ import { handleGetMyProductsFunction } from "/src/api.js";
 export default function MyListings() {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
     handleGetMyProductsFunction()
-      .then((response) => setProducts(Array.isArray(response.data) ? response.data : []))
+      .then((response) => {
+        if (cancelled) return;
+        setProducts(Array.isArray(response.data) ? response.data : []);
+      })
       .catch((err) => {
+        if (cancelled) return;
         console.error(err.response?.data?.message || err.message);
         setError(err.response?.data?.message || "Failed to load your listings.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
+    return () => { cancelled = true; };
   }, []);
 
   return (
@@ -25,7 +36,9 @@ export default function MyListings() {
         </div>
         {error && <p>{error}</p>}
         <div className="dashboard-products">
-          {products.length === 0 ? (
+          {loading ? (
+            <p>Loading listings...</p>
+          ) : products.length === 0 ? (
             <div>
               <p>You have not published any listings yet.</p>
               <Link to="/dashboard/add-product">Add your first product</Link>

@@ -24,7 +24,7 @@ export default function DashboardLayout({ activePage, children }) {
 
   const navItems = [
     { key: "dashboard", href: dashboardFor(role), icon: "bi-grid", label: "Dashboard" },
-    ...(role === "Seller" ? [
+    ...((role === "Buyer" || role === "Seller") ? [
       { key: "add-product", href: "/dashboard/add-product", icon: "bi-plus-square", label: "Add Product" },
       { key: "listings", href: "/dashboard/listings", icon: "bi-bag", label: "My Listings" },
     ] : []),

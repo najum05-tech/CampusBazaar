@@ -197,7 +197,7 @@ export default function Profile() {
                   <i className="bi bi-shield-lock-fill"></i> Admin Panel
                 </Link>
               )}
-              {isSelf && (
+              {isSelf && profile.role !== "Admin" && (
                 <Link to={dashboardFor(profile.role)} className="profile-dashboard-btn">
                   <i className="bi bi-grid-1x2-fill"></i> Dashboard
                 </Link>
