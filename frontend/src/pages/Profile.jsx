@@ -12,24 +12,58 @@ export default function Profile() {
   const viewerRole = getRole();
   const [profile, setProfile] = useState(null);
   const [denied, setDenied] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     setDenied(false);
     setProfile(null);
+    setError("");
+    setLoading(true);
+
     const profileId = id || getUserId();
-    if (!profileId) return;
+    if (!profileId) {
+      setError("Unable to load profile. Please log in again.");
+      setLoading(false);
+      return;
+    }
 
     handleGetProfileFunction(profileId)
       .then(({ data }) => {
+        if (cancelled) return;
         const isSelf = Boolean(data.isSelf);
-        if (isSelf) localStorage.setItem("userId", data._id || data.id || profileId);
+        if (isSelf) localStorage.setItem("userId", String(data._id || data.id || profileId));
         if (!canViewProfile(data.role, isSelf)) {
           setDenied(true);
           return;
         }
         setProfile(data);
       })
-      .catch(() => setDenied(true));
+      .catch((err) => {
+        if (cancelled) return;
+        const status = err.response?.status;
+        if (status === 401) {
+          setError("Session expired. Please log in again.");
+          return;
+        }
+        if (status === 403) {
+          setDenied(true);
+          return;
+        }
+        if (status === 404) {
+          setError("Profile not found.");
+          return;
+        }
+        setError(err.response?.data?.message || "Failed to load profile.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [id, viewerRole]);
 
   if (denied) {
@@ -46,12 +80,36 @@ export default function Profile() {
     );
   }
 
-  if (!profile) {
+  if (loading) {
     return (
       <>
         <Navbar />
         <div className="profile-page">
           <main className="profile-container"><p>Loading profile...</p></main>
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <Navbar />
+        <div className="profile-page">
+          <main className="profile-container"><p>{error}</p></main>
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <>
+        <Navbar />
+        <div className="profile-page">
+          <main className="profile-container"><p>Profile not found.</p></main>
         </div>
         <Footer />
       </>

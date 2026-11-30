@@ -5,37 +5,68 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "../styles/editProfile.css";
 import { handleGetProfileFunction, handleUpdateProfileFunction } from "/src/api.js";
+import { getUserId } from "/src/auth/roleAccess.js";
 
 export default function EditProfile() {
   const [form, setForm] = useState({
-    name: "Muhammad Najmuddin",
+    name: "",
     badge: "Student",
-    bio: "Student marketplace enthusiast · Buy. Sell. Connect.",
-    university: "COMSATS University Islamabad",
-    campus: "Abbottabad Campus",
-    email: "najmuddin@gmail.com",
-    phone: "+92 300 1234567",
-    location: "Abbottabad, Pakistan",
+    bio: "",
+    university: "",
+    campus: "",
+    email: "",
+    phone: "",
+    location: "",
   });
-
-  useEffect(() => {
-    const userId = localStorage.getItem("userId");
-    if (!userId) return;
-    handleGetProfileFunction(userId).then((response) => setForm({
-      name: response.data.fullName,
-      badge: response.data.badge || "Student",
-      bio: response.data.bio || "",
-      university: response.data.university || "",
-      campus: response.data.campus || "",
-      email: response.data.email,
-      phone: response.data.phone || response.data.phoneNumber || "",
-      location: response.data.location || "",
-    })).catch((error) => console.error(error.response?.data?.message || error.message));
-  }, []);
-
-  
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const userId = getUserId();
+    if (!userId) {
+      setError("Unable to load profile. Please log in again.");
+      setLoading(false);
+      return;
+    }
+
+    handleGetProfileFunction(userId)
+      .then((response) => {
+        if (cancelled) return;
+        const data = response.data;
+        if (data?.isSelf === false) {
+          setError("You are not allowed to edit this profile.");
+          return;
+        }
+        if (data?._id || data?.id) localStorage.setItem("userId", String(data._id || data.id));
+        setForm({
+          name: data.fullName || "",
+          badge: data.badge || "Student",
+          bio: data.bio || "",
+          university: data.university || "",
+          campus: data.campus || "",
+          email: data.email || "",
+          phone: data.phone || data.phoneNumber || "",
+          location: data.location || "",
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const status = err.response?.status;
+        if (status === 401) setError("Session expired. Please log in again.");
+        else if (status === 403) setError("You are not allowed to edit this profile.");
+        else if (status === 404) setError("Profile not found.");
+        else setError(err.response?.data?.message || "Failed to load profile.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -45,13 +76,19 @@ export default function EditProfile() {
     e.preventDefault();
     setMessage("");
     setError("");
-    const userId = localStorage.getItem("userId");
-    if (!userId) return;
+    const userId = getUserId();
+    if (!userId) {
+      setError("Unable to update profile. Please log in again.");
+      return;
+    }
     try {
       await handleUpdateProfileFunction(userId, { ...form, fullName: form.name });
       setMessage("Profile updated successfully.");
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to update profile.");
+      const status = err.response?.status;
+      if (status === 401) setError("Session expired. Please log in again.");
+      else if (status === 403) setError("You are not allowed to edit this profile.");
+      else setError(err.response?.data?.message || "Failed to update profile.");
     }
   };
 
@@ -59,20 +96,17 @@ export default function EditProfile() {
     <>
       <Navbar />
 
-
       <div className="edit-profile-page">
-
         <div className="edit-profile-container">
-
           <h2 className="edit-profile-title">Edit Profile</h2>
           <p className="edit-profile-subtitle">Update your public profile information.</p>
 
+          {loading && <p>Loading profile...</p>}
           {message && <p>{message}</p>}
           {error && <p>{error}</p>}
 
           {/* Cover + Avatar preview */}
           <div className="edit-profile-media-card">
-
             <div className="edit-cover-preview">
               <button type="button" className="edit-cover-btn">
                 <i className="bi bi-camera-fill"></i>
@@ -82,7 +116,7 @@ export default function EditProfile() {
 
             <div className="edit-avatar-row">
               <div className="edit-avatar-preview">
-                MN
+                {form.name?.split(" ").map((item) => item[0]).join("") || "?"}
                 <button type="button" className="edit-avatar-camera" aria-label="Change photo">
                   <i className="bi bi-camera-fill"></i>
                 </button>
@@ -92,13 +126,10 @@ export default function EditProfile() {
                 <p className="edit-avatar-hint">Square image recommended, at least 200x200px</p>
               </div>
             </div>
-
           </div>
-
 
           {/* Form */}
           <form className="edit-profile-form" onSubmit={handleSubmit}>
-
             <h3 className="edit-form-section-title">Basic Information</h3>
 
             <div className="edit-form-row">
@@ -128,7 +159,6 @@ export default function EditProfile() {
               <textarea
                 name="bio"
                 value={form.bio}
-
                 onChange={handleChange}
               ></textarea>
             </div>
@@ -161,7 +191,6 @@ export default function EditProfile() {
 
             <div className="edit-form-row">
               <div className="edit-form-group">
-
                 <label>Email</label>
                 <input
                   type="email"
@@ -200,11 +229,8 @@ export default function EditProfile() {
                 Save Changes
               </button>
             </div>
-
           </form>
-
         </div>
-
       </div>
 
       <Footer />
