@@ -1,15 +1,32 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import "../../styles/dashboard.css";
-import { getRole, dashboardFor } from "../../auth/roleAccess.js";
+import { getRole, dashboardFor, getUserId, getUserName } from "../../auth/roleAccess.js";
+import { handleGetProfileFunction } from "/src/api.js";
 
 export default function DashboardLayout({ activePage, children }) {
   const role = getRole();
+  const [userName, setUserName] = useState(getUserName());
+
+  useEffect(() => {
+    const userId = getUserId();
+    if (!userId) return;
+    handleGetProfileFunction(userId)
+      .then(({ data }) => {
+        const name = data?.fullName || "";
+        if (name) {
+          setUserName(name);
+          localStorage.setItem("userName", name);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const navItems = [
     { key: "dashboard", href: dashboardFor(role), icon: "bi-grid", label: "Dashboard" },
     ...(role === "Seller" ? [
-      { key: "listings", href: "/dashboard/listings", icon: "bi-bag", label: "My Listings" },
       { key: "add-product", href: "/dashboard/add-product", icon: "bi-plus-square", label: "Add Product" },
+      { key: "listings", href: "/dashboard/listings", icon: "bi-bag", label: "My Listings" },
     ] : []),
     ...(role === "Buyer" ? [
       { key: "favorites", href: "#", icon: "bi-heart", label: "Favorites" },
@@ -58,6 +75,7 @@ export default function DashboardLayout({ activePage, children }) {
               localStorage.removeItem("token");
               localStorage.removeItem("role");
               localStorage.removeItem("userId");
+              localStorage.removeItem("userName");
             }}
           >
             <i className="bi bi-box-arrow-left"></i>
@@ -79,8 +97,8 @@ export default function DashboardLayout({ activePage, children }) {
               <span></span>
             </button>
             <div className="dashboard-user">
-              <div className="user-avatar">{role?.slice(0, 2).toUpperCase()}</div>
-              <div className="user-name">{role} Dashboard</div>
+              <div className="user-avatar">{(userName || role || "?").slice(0, 2).toUpperCase()}</div>
+              <div className="user-name">{userName || `${role} Dashboard`}</div>
               <i className="bi bi-chevron-down"></i>
             </div>
           </div>

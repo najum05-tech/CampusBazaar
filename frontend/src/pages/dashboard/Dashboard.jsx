@@ -2,18 +2,34 @@
 import DashboardLayout from "../../pages/dashboard/DashboardLayout.jsx";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { handleGetProductsFunction } from "/src/api.js";
-import { getRole } from "/src/auth/roleAccess.js";
+import { handleGetMyProductsFunction, handleGetProfileFunction } from "/src/api.js";
+import { getRole, getUserId, getUserName } from "/src/auth/roleAccess.js";
 
 export default function Dashboard() {
   const [products, setProducts] = useState([]);
   const role = getRole();
+  const [userName, setUserName] = useState(getUserName());
 
   useEffect(() => {
-    handleGetProductsFunction()
-      .then((response) => setProducts(response.data))
+    const userId = getUserId();
+    if (!userId) return;
+    handleGetProfileFunction(userId)
+      .then(({ data }) => {
+        const name = data?.fullName || "";
+        if (name) {
+          setUserName(name);
+          localStorage.setItem("userName", name);
+        }
+      })
       .catch((error) => console.error(error.response?.data?.message || error.message));
   }, []);
+
+  useEffect(() => {
+    if (role !== "Seller") return;
+    handleGetMyProductsFunction()
+      .then((response) => setProducts(response.data))
+      .catch((error) => console.error(error.response?.data?.message || error.message));
+  }, [role]);
 
   return (
     <DashboardLayout activePage="dashboard">
@@ -22,7 +38,7 @@ export default function Dashboard() {
       <section className="dashboard-welcome">
         <div>
           <span className="welcome-label">WELCOME BACK,</span>
-          <h1>{role} <span>👋</span></h1>
+          <h1>{userName || role} <span>👋</span></h1>
           <p>Good to see you again! Here's what's happening with your account today.</p>
         </div>
 
@@ -38,8 +54,8 @@ export default function Dashboard() {
           <div className="stat-card">
             <div className="stat-icon green"><i className="bi bi-box"></i></div>
             <span>Active Listings</span>
-            <strong>5</strong>
-            <small><i className="bi bi-arrow-up"></i>1 this week</small>
+            <strong>{products.length}</strong>
+            <small>Your published listings</small>
           </div>
 
           <div className="stat-card">
@@ -96,7 +112,7 @@ export default function Dashboard() {
           <section className="dashboard-section">
             <div className="section-top">
               <h2>Your Recent Listings</h2>
-              <Link to="#">View All <i className="bi bi-arrow-right"></i></Link>
+              <Link to="/dashboard/listings">View All <i className="bi bi-arrow-right"></i></Link>
             </div>
 
            <div className="dashboard-products">
@@ -230,8 +246,8 @@ export default function Dashboard() {
             <h2>Quick Actions</h2>
             {role === "Seller" ? (
               <>
-                <button className="quick-action primary"><i className="bi bi-plus-lg"></i>Post a New Listing</button>
-                <button className="quick-action"><i className="bi bi-box"></i>View My Listings</button>
+                <Link to="/dashboard/add-product" className="quick-action primary"><i className="bi bi-plus-lg"></i>Post a New Listing</Link>
+                <Link to="/dashboard/listings" className="quick-action"><i className="bi bi-box"></i>View My Listings</Link>
               </>
             ) : (
               <>

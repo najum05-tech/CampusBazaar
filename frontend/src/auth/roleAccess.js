@@ -1,7 +1,6 @@
 export const ROLES = { BUYER: 'Buyer', SELLER: 'Seller', ADMIN: 'Admin' };
 
 export const getToken = () => localStorage.getItem('token');
-export const getRole = () => localStorage.getItem('role');
 
 const decodeTokenPayload = (token) => {
   try {
@@ -15,6 +14,20 @@ const decodeTokenPayload = (token) => {
   }
 };
 
+const normalizeRole = (role) => {
+  const value = String(role || '').trim().toLowerCase();
+  if (value === 'seller') return ROLES.SELLER;
+  if (value === 'admin') return ROLES.ADMIN;
+  if (value === 'buyer') return ROLES.BUYER;
+  return role || null;
+};
+
+export const getRole = () => {
+  const token = localStorage.getItem('token');
+  const payload = token ? decodeTokenPayload(token) : null;
+  return normalizeRole(payload?.role || localStorage.getItem('role'));
+};
+
 export const getUserId = () => {
   const token = localStorage.getItem('token');
   const payload = token ? decodeTokenPayload(token) : null;
@@ -22,6 +35,8 @@ export const getUserId = () => {
   if (tokenId) return String(tokenId);
   return localStorage.getItem('userId');
 };
+
+export const getUserName = () => localStorage.getItem('userName') || '';
 
 export const dashboardFor = (role) =>
   role === ROLES.ADMIN ? '/admin'

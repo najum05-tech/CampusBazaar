@@ -103,6 +103,15 @@ export const getProducts = async (req, res) => {
   }
 };
 
+export const getMyProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ owner: req.user.id });
+    res.status(200).json(products);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export const getProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);

@@ -64,6 +64,10 @@ export async function handleGetProductsFunction() {
   return await API.get("/pages/Products");
 }
 
+export async function handleGetMyProductsFunction() {
+  return await API.get("/pages/MyProducts");
+}
+
 export async function handleGetProductFunction(id) {
   return await API.get(`/pages/Product/${id}`);
 }

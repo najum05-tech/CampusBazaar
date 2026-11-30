@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../../pages/dashboard/DashboardLayout.jsx";
-import { handleGetProductsFunction } from "/src/api.js";
+import { handleGetMyProductsFunction } from "/src/api.js";
 
 export default function MyListings() {
   const [products, setProducts] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    handleGetProductsFunction()
-      .then((response) => setProducts(response.data))
-      .catch((error) => console.error(error.response?.data?.message || error.message));
+    handleGetMyProductsFunction()
+      .then((response) => setProducts(Array.isArray(response.data) ? response.data : []))
+      .catch((err) => {
+        console.error(err.response?.data?.message || err.message);
+        setError(err.response?.data?.message || "Failed to load your listings.");
+      });
   }, []);
 
   return (
@@ -19,8 +23,14 @@ export default function MyListings() {
           <h2>My Listings</h2>
           <Link to="/dashboard/add-product">Add Product <i className="bi bi-plus"></i></Link>
         </div>
+        {error && <p>{error}</p>}
         <div className="dashboard-products">
-          {products.map((product) => (
+          {products.length === 0 ? (
+            <div>
+              <p>You have not published any listings yet.</p>
+              <Link to="/dashboard/add-product">Add your first product</Link>
+            </div>
+          ) : products.map((product) => (
             <div className="dashboard-product" key={product._id}>
               <div className="dashboard-product-image">
                 {product.images?.[0] && <img src={product.images[0]} alt={product.title} />}
@@ -28,7 +38,7 @@ export default function MyListings() {
               </div>
               <div className="dashboard-product-info">
                 <h3>{product.title}</h3>
-                <strong>Rs {product.price.toLocaleString()}</strong>
+                <strong>Rs {Number(product.price || 0).toLocaleString()}</strong>
                 <div className="listing-bottom">
                   <span className="listing-status">Active</span>
                   <div className="listing-actions">

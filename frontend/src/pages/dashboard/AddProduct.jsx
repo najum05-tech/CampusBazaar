@@ -98,6 +98,7 @@ export default function AddProduct() {
         <p>List an item for other students to discover.</p>
 
         <form className="product-form" onSubmit={handleSubmit(handleMySubmissionFormFunction)}>
+          {submitError && <p className="error">{submitError}</p>}
 
           <div className="form-group">
             <label>Product Title</label>
