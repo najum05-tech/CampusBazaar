@@ -1,5 +1,6 @@
 import Signup from '../Models/Signup.js';
 import AdminContent from '../Models/AdminContent.js';
+import bcrypt from 'bcryptjs';
 
 export const getUsers = async (req, res) => {
   try { res.status(200).json(await Signup.find().select('-password')); } 
@@ -7,19 +8,49 @@ export const getUsers = async (req, res) => {
 };
 
 export const addUser = async (req, res) => {
-  try 
-   { 
-    const user = await Signup.create(req.body); res.status(201).json({ user }); 
+  try {
+    const { password, fullName, email, role, ...rest } = req.body;
+    if (!password || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+
+    const user = await Signup.create({
+      ...rest,
+      fullName,
+      email: email?.trim().toLowerCase(),
+      role,
+      password: await bcrypt.hash(password, 10)
+    });
+    res.status(201).json({ user: await Signup.findById(user._id).select('-password') });
   }
-  catch (error) 
-   { 
-    res.status(500).json({ message: error.message }); 
+  catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'Email already registered' });
+    }
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: error.message });
+    }
+    res.status(500).json({ message: 'Error adding user' });
   }
 };
 
 export const updateUser = async (req, res) => {
   try { 
-    const user = await Signup.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }).select('-password'); 
+    const {
+      password,
+      _id,
+      ...allowedUpdates
+    } = req.body;
+    if (Object.prototype.hasOwnProperty.call(allowedUpdates, 'email')) {
+      allowedUpdates.email = allowedUpdates.email.trim().toLowerCase();
+    }
+    if (password) {
+      if (password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters' });
+      }
+      allowedUpdates.password = await bcrypt.hash(password, 10);
+    }
+    const user = await Signup.findByIdAndUpdate(req.params.id, allowedUpdates, { new: true, runValidators: true }).select('-password');
     if (!user) 
        return res.status(404).json({ message: 'User not found' }); res.status(200).json({ user }); 
   } 

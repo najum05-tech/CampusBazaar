@@ -6,6 +6,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {handleMyLoginFunction} from "/src/api.js";
 import { useNavigate } from "react-router-dom";
+import { dashboardFor } from "/src/auth/roleAccess.js";
 
 // import logo from "../assets/images/logo.png";
 import campusHero from "../assets/images/campus-hero.png";
@@ -39,7 +40,7 @@ async function handleMyLoginFormFunction(data) {
             localStorage.setItem('userId', response.data.user.id);
             localStorage.setItem('token', response.data.token);
             localStorage.setItem('role', response.data.user.role);
-            navigate('/');
+            navigate(dashboardFor(response.data.user.role));
         }
     } catch (error) {
         setLoginError(error.response?.data?.message || 'Invalid email or password');

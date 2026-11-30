@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
-import { SignupController } from './Controller/SignupController.js';
 import signupRoutes from './Routes/signupRoutes.js';
 import loginRoutes from './Routes/loginRoutes.js';
 import productRoutes from './Routes/productRoutes.js';
@@ -12,7 +11,18 @@ import adminRoutes from './Routes/adminRoutes.js';
 
 const app = express();
 
-app.use(cors());
+const requiredEnvironmentVariables = ['MONGO_URI', 'ACCESS_TOKEN_SECRET'];
+for (const variableName of requiredEnvironmentVariables) {
+    if (!process.env[variableName]) {
+        console.error(`Missing environment variable: ${variableName}`);
+        process.exit(1);
+    }
+}
+
+app.use(cors({
+    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    credentials: true
+}));
 app.use(express.json());
 
 app.use('/pages', (req, res, next) => {
@@ -32,17 +42,18 @@ app.use('/pages', contactRoutes);
 app.use('/pages', adminRoutes);
 
 
-app.listen(process.env.port || 5000, () => {
-    console.log('Server is running on port 5000');
-});
+const PORT = process.env.PORT || process.env.port || 5000;
 
-
-// Connect to MongoDB
-
-mongoose.connect(process.env.MONGO_URI).then(()=>{
-    console.log('Connected to MongoDB');
-}).catch((error)=>{
-    console.error('Error connecting to MongoDB:', error);
-});
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log('Connected to MongoDB');
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error('MongoDB connection failed:', error.message);
+        process.exit(1);
+    });
 
 export default app;

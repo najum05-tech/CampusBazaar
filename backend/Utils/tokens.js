@@ -1,12 +1,17 @@
-
 import jwt from 'jsonwebtoken';
 
-const ACCESS_TTL = '15m';
+// Configurable lifetime; current behavior (15m) is preserved by default.
+const ACCESS_TTL = process.env.ACCESS_TOKEN_EXPIRES_IN || '15m';
 
-// Create access token
-export const signAccessToken = (user) =>
+// One place for signing and verifying access tokens, like utils/tokens.js in the reference.
+export const signAccessToken = (user, extra = {}) =>
     jwt.sign(
-        { role: user.role },
+        {
+            id: String(user._id),
+            email: user.email,
+            role: user.role,
+            ...extra
+        },
         process.env.ACCESS_TOKEN_SECRET,
         {
             algorithm: 'HS256',
@@ -15,12 +20,7 @@ export const signAccessToken = (user) =>
         }
     );
 
-// Verify access token
 export const verifyAccessToken = (token) =>
-    jwt.verify(
-        token,
-        process.env.ACCESS_TOKEN_SECRET,
-        {
-            algorithms: ['HS256']
-        }
-    );
+    jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, {
+        algorithms: ['HS256']
+    });

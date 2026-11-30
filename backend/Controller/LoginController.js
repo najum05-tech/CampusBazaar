@@ -7,8 +7,15 @@ const LoginController = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        if (!email?.trim() || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            });
+        }
+
         // Find user by email
-        const user = await Signup.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await Signup.findOne({ email: normalizedEmail }).select('+password');
 
         if (!user) {
             return res.status(401).json({
@@ -16,23 +23,8 @@ const LoginController = async (req, res) => {
             });
         }
 
-        // Check password
-        let isPasswordValid;
-
-        const isHashedPassword = /^\$2[aby]\$\d{2}\$/.test(user.password);
-
-        if (isHashedPassword) {
-            isPasswordValid = await bcrypt.compare(password, user.password);
-        } else {
-            // Support accounts created before password hashing
-            isPasswordValid = user.password === password;
-
-            // Upgrade old plaintext password to a bcrypt hash
-            if (isPasswordValid) {
-                user.password = await bcrypt.hash(password, 10);
-                await user.save();
-            }
-        }
+        // Check password (all stored passwords are bcrypt hashes after migration)
+        const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
             return res.status(401).json({
@@ -41,7 +33,11 @@ const LoginController = async (req, res) => {
         }
 
         // Assign Admin role to the designated admin account
-        if (user.email === 'mnajmuddin110@gmail.com' && user.role !== 'Admin') {
+        if (
+            process.env.ADMIN_EMAIL &&
+            user.email === process.env.ADMIN_EMAIL.trim().toLowerCase() &&
+            user.role !== 'Admin'
+        ) {
             user.role = 'Admin';
             await user.save();
         }

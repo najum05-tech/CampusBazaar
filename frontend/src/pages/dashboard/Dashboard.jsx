@@ -3,9 +3,11 @@ import DashboardLayout from "../../pages/dashboard/DashboardLayout.jsx";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { handleGetProductsFunction } from "/src/api.js";
+import { getRole } from "/src/auth/roleAccess.js";
 
 export default function Dashboard() {
   const [products, setProducts] = useState([]);
+  const role = getRole();
 
   useEffect(() => {
     handleGetProductsFunction()
@@ -20,7 +22,7 @@ export default function Dashboard() {
       <section className="dashboard-welcome">
         <div>
           <span className="welcome-label">WELCOME BACK,</span>
-          <h1>Muhammad Najmuddin <span>👋</span></h1>
+          <h1>{role} <span>👋</span></h1>
           <p>Good to see you again! Here's what's happening with your account today.</p>
         </div>
 
@@ -31,41 +33,66 @@ export default function Dashboard() {
       </section>
 
       {/* STAT CARDS */}
-      <section className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-icon green"><i className="bi bi-box"></i></div>
-          <span>Active Listings</span>
-          <strong>5</strong>
-          <small><i className="bi bi-arrow-up"></i>1 this week</small>
-        </div>
+      {role === "Seller" ? (
+        <section className="dashboard-stats">
+          <div className="stat-card">
+            <div className="stat-icon green"><i className="bi bi-box"></i></div>
+            <span>Active Listings</span>
+            <strong>5</strong>
+            <small><i className="bi bi-arrow-up"></i>1 this week</small>
+          </div>
 
-        <div className="stat-card">
+          <div className="stat-card">
+            <div className="stat-icon teal"><i className="bi bi-chat-square-text"></i></div>
+            <span>Messages</span>
+            <strong>3</strong>
+            <small><i className="bi bi-arrow-up"></i>2 new</small>
+          </div>
 
-          <div className="stat-icon teal"><i className="bi bi-chat-square-text"></i></div>
-          <span>Messages</span>
-          <strong>3</strong>
-          <small><i className="bi bi-arrow-up"></i>2 new</small>
-        </div>
+          <div className="stat-card">
+            <div className="stat-icon orange"><i className="bi bi-bag-check"></i></div>
+            <span>Total Orders</span>
+            <strong>2</strong>
+            <small><i className="bi bi-arrow-up"></i>1 this month</small>
+          </div>
 
-        <div className="stat-card">
-          <div className="stat-icon orange"><i className="bi bi-bag-check"></i></div>
-          <span>Total Orders</span>
-          <strong>2</strong>
-          <small><i className="bi bi-arrow-up"></i>1 this month</small>
-        </div>
+          <div className="stat-card">
+            <div className="stat-icon red"><i className="bi bi-heart"></i></div>
+            <span>Total Views</span>
+            <strong>124</strong>
+            <small><i className="bi bi-arrow-up"></i>18% this week</small>
+          </div>
+        </section>
+      ) : (
+        <section className="dashboard-stats">
+          <div className="stat-card">
+            <div className="stat-icon teal"><i className="bi bi-chat-square-text"></i></div>
+            <span>Messages</span>
+            <strong>3</strong>
+            <small><i className="bi bi-arrow-up"></i>2 new</small>
+          </div>
 
-        <div className="stat-card">
-          <div className="stat-icon red"><i className="bi bi-heart"></i></div>
-          <span>Total Views</span>
-          <strong>124</strong>
-          <small><i className="bi bi-arrow-up"></i>18% this week</small>
-        </div>
-      </section>
+          <div className="stat-card">
+            <div className="stat-icon orange"><i className="bi bi-bag-check"></i></div>
+            <span>Orders</span>
+            <strong>2</strong>
+            <small><i className="bi bi-arrow-up"></i>1 this month</small>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon red"><i className="bi bi-heart"></i></div>
+            <span>Saved Items</span>
+            <strong>0</strong>
+            <small>Recently saved listings</small>
+          </div>
+        </section>
+      )}
 
       <div className="dashboard-grid">
 
         <div className="dashboard-left">
 
+          {role === "Seller" && (
           <section className="dashboard-section">
             <div className="section-top">
               <h2>Your Recent Listings</h2>
@@ -144,6 +171,7 @@ export default function Dashboard() {
 
 </div>
           </section>
+          )}
 
           <section className="dashboard-section activity-section">
             <div className="section-top">
@@ -200,8 +228,17 @@ export default function Dashboard() {
           <section className="quick-actions">
 
             <h2>Quick Actions</h2>
-            <button className="quick-action primary"><i className="bi bi-plus-lg"></i>Post a New Listing</button>
-            <button className="quick-action"><i className="bi bi-box"></i>View My Listings</button>
+            {role === "Seller" ? (
+              <>
+                <button className="quick-action primary"><i className="bi bi-plus-lg"></i>Post a New Listing</button>
+                <button className="quick-action"><i className="bi bi-box"></i>View My Listings</button>
+              </>
+            ) : (
+              <>
+                <button className="quick-action"><i className="bi bi-heart"></i>Saved Items</button>
+                <button className="quick-action"><i className="bi bi-bag-check"></i>My Orders</button>
+              </>
+            )}
             <button className="quick-action"><i className="bi bi-chat-square-text"></i>Messages</button>
             <button className="quick-action"><i className="bi bi-gear"></i>Settings</button>
           </section>

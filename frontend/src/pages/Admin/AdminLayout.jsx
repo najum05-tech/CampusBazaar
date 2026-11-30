@@ -11,16 +11,21 @@ export default function AdminLayout({ activePage, children }) {
     { key: "how-it-works", to: "/admin/how-it-works", icon: "bi-diagram-3", label: "How It Works" },
     { key: "benefits", to: "/admin/benefits", icon: "bi-stars", label: "Why CampusBazaar" },
     { key: "about", to: "/admin/about", icon: "bi-info-circle", label: "About" },
+    { key: "profile", to: "/profile", icon: "bi-person", label: "My Profile" },
     { key: "settings", to: "/admin/settings", icon: "bi-gear", label: "Settings" },
   ];
 
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userId");
+  };
+
   return (
     <div className="admin-page">
-
       <aside className="admin-sidebar">
-
         <div>
-          <Link className="navbar-brand admin-logo" to="#">
+          <Link className="navbar-brand admin-logo" to="/">
             <div className="logo-icon">
               <i className="bi bi-mortarboard-fill"></i>
             </div>
@@ -33,7 +38,6 @@ export default function AdminLayout({ activePage, children }) {
             <i className="bi bi-shield-lock"></i>
             Admin Panel
           </div>
-
 
           <nav className="admin-nav">
             {navItems.map((item) => (
@@ -49,15 +53,20 @@ export default function AdminLayout({ activePage, children }) {
           </nav>
         </div>
 
-        <Link to="/" className="admin-nav-item logout-item">
-          <i className="bi bi-box-arrow-left"></i>
-          <span>Log out</span>
-        </Link>
+        <div>
+          <Link to="/" className="admin-nav-item">
+            <i className="bi bi-house"></i>
+            <span>Back to Site</span>
+          </Link>
 
+          <Link to="/login" className="admin-nav-item logout-item" onClick={logout}>
+            <i className="bi bi-box-arrow-left"></i>
+            <span>Log out</span>
+          </Link>
+        </div>
       </aside>
 
       <main className="admin-main">
-
         <header className="admin-header">
           <div>
             <h1>Site Content Management</h1>
@@ -65,8 +74,7 @@ export default function AdminLayout({ activePage, children }) {
           </div>
 
           <div className="admin-user">
-            <div className="user-avatar">AD</div>
-
+            <Link to="/profile" className="user-avatar" style={{ textDecoration: "none", color: "inherit" }} title="My Profile">AD</Link>
             <div className="user-name">Admin</div>
           </div>
         </header>
@@ -74,9 +82,7 @@ export default function AdminLayout({ activePage, children }) {
         <div className="admin-content">
           {children}
         </div>
-
       </main>
-
     </div>
   );
 }

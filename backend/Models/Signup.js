@@ -1,19 +1,22 @@
 import mongoose from 'mongoose';
 
 const signupSchema = new mongoose.Schema({
-  
   fullName: {
     type: String,
-    required: true
+    required: true,
+    trim: true
   },
   email: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    lowercase: true,
+    trim: true
   },
   password: {
     type: String,
-    required: true
+    required: true,
+    select: false
   },
   phoneNumber: {
     type: String
@@ -38,7 +41,7 @@ const signupSchema = new mongoose.Schema({
   status: {
     type: String,
     default: 'Active',
-    enum: ['Active', 'Inactive', 'Banned']
+    enum: ['Active', 'Inactive', 'Banned', 'Suspended']
   },
   badge: {
     type: String,

@@ -18,6 +18,7 @@ export const addProductController = async (req, res) => {
     } = req.body;
 
     const newProduct = new Product({
+      owner: req.user.id,
       title,
       category,
       condition,
@@ -48,15 +49,20 @@ export const addProductController = async (req, res) => {
 // Edit product
 export const editProduct = async (req, res) => {
   try {
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    );
-
-    if (!updatedProduct) {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
+    if (req.user.role !== "Admin" && product.owner?.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    const { owner, _id, ...allowedUpdates } = req.body;
+    const updatedProduct = await Product.findByIdAndUpdate(
+      req.params.id,
+      allowedUpdates,
+      { new: true, runValidators: true }
+    );
 
     res.status(200).json({
       message: "Product updated successfully",
@@ -70,11 +76,15 @@ export const editProduct = async (req, res) => {
 // Delete product
 export const deleteProduct = async (req, res) => {
   try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
-
-    if (!deletedProduct) {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
+    if (req.user.role !== "Admin" && product.owner?.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    await product.deleteOne();
 
     res.status(200).json({
       message: "Product deleted successfully",

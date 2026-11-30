@@ -17,11 +17,17 @@ export const requireAuth = (req, res, next) => {
 
         // Verify token
         const payload = verifyAccessToken(token);
+        if (!payload.sub) {
+            return res.status(401).json({
+                message: 'Invalid or expired token'
+            });
+        }
 
         // Store authenticated user information
         req.user = {
             id: payload.sub,
             _id: payload.sub,
+            email: payload.email,
             role: payload.role
         };
 
@@ -34,13 +40,22 @@ export const requireAuth = (req, res, next) => {
     }
 };
 
-// Check user role
-export const requireAdmin = (req, res, next) => {
-    if (req.user.role !== 'Admin') {
+// Generic role guard, like authorize() in the reference.
+export const authorize = (...allowedRoles) => (req, res, next) => {
+    if (!req.user) {
+        return res.status(401).json({
+            message: 'Authentication required'
+        });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
         return res.status(403).json({
-            message: 'Admin access required'
+            message: 'Insufficient permissions'
         });
     }
 
     next();
 };
+
+// Backward-compatible alias: existing adminRoutes.js usage keeps working.
+export const requireAdmin = authorize('Admin');

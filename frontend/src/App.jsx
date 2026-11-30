@@ -1,6 +1,8 @@
 // App.jsx
 
 import { createBrowserRouter } from "react-router-dom";
+import RoleRoute from './components/RoleRoute.jsx';
+import DashboardRedirect from './components/DashboardRedirect.jsx';
 
 import Home from "./pages/Home";
 import Contact from "./pages/Contact";
@@ -53,57 +55,64 @@ import EditBenefit from "./pages/Admin/EditBenefit";
 
 import AdminSettings from "./pages/Admin/AdminSettings";
 
+const sellerOnly = (node) => <RoleRoute allow={['Seller']}>{node}</RoleRoute>;
+const adminOnly  = (node) => <RoleRoute allow={['Admin']}>{node}</RoleRoute>;
+const signedIn   = (node) => <RoleRoute allow={['Buyer', 'Seller', 'Admin']}>{node}</RoleRoute>;
+
 export const router = createBrowserRouter([
-    {path:"/" , element: <Home />},
-    {path:"/contact" , element: <Contact />},
-    {path:"/about" , element: <About />},
-    {path:"/cart" , element: <Cart />},
-    {path: "/browse", element: <Browse />},
-    {path:"/profile" , element: <Profile />},
-    {path:"/profile/edit" , element: <EditProfile />},
-    {path:"/login" , element: <Login />},
-    {path:"/signup" , element: <Signup />},
-    {path:"/dashboard" , element: <Dashboard />},
+    { path: '/', element: <Home /> },
+    { path: '/contact', element: <Contact /> },
+    { path: '/about', element: <About /> },
+    { path: '/cart', element: <Cart /> },
+    { path: '/browse', element: <Browse /> },
 
-    {path:"/dashboard/add-product" , element: <AddProduct />},
-    {path:"/dashboard/listings" , element: <Listings />},
-    {path:"/dashboard/product/:id" , element: <ViewProduct />},
-    {path:"/dashboard/product/:id/edit" , element: <EditProduct />},
-    {path:"/dashboard/product/:id/delete" , element: <DeleteProduct />},
-    
-    {path:"/dashboard/profile" , element: <UpdateProfile />},
+    // Profiles: own profile + public view by id
+    { path: '/profile', element: signedIn(<Profile />) },
+    { path: '/profile/:id', element: signedIn(<Profile />) },
+    { path: '/profile/edit', element: signedIn(<EditProfile />) },
 
-    {path:"/admin/about/add" , element: <AddAbout />},
-    {path:"/admin/about" , element: <ViewAbout />},
-    {path:"/admin/about/:id/edit" , element: <EditAbout />},
-    {path:"/admin/about/:id/delete" , element: <DeleteAbout />},
+    { path: '/login', element: <Login /> },
+    { path: '/signup', element: <Signup /> },
 
-    {path:"/admin" , element: <AdminDashboard />},
-    {path:"/admin/users" , element: <ManageUsers />},
-    {path:"/admin/users/add" , element: <AddUser />},
-    {path:"/admin/users/edit/:id" , element: <EditUser />},
+    // Dashboards
+    { path: '/dashboard', element: <DashboardRedirect /> },
+    { path: '/buyer/dashboard', element: <RoleRoute allow={['Buyer']}><Dashboard /></RoleRoute> },
+    { path: '/seller/dashboard', element: sellerOnly(<Dashboard />) },
 
-    {path:"/admin/hero" , element: <ManageHero />},
-    {path:"/admin/hero/add" , element: <AddHero />},
-    {path:"/admin/hero/:id" , element: <ViewHero />},
-    {path:"/admin/hero/:id/edit" , element: <EditHero />},
-   
-    {path:"/admin/categories" , element: <ManageCategories />},
-    {path:"/admin/categories/add" , element: <AddCategory />},
-    {path:"/admin/categories/:id" , element: <ViewCategory />},
-    {path:"/admin/categories/:id/edit" , element: <EditCategory />},
+    // Seller-only listing management
+    { path: '/dashboard/add-product', element: sellerOnly(<AddProduct />) },
+    { path: '/dashboard/listings', element: sellerOnly(<Listings />) },
+    { path: '/dashboard/product/:id', element: sellerOnly(<ViewProduct />) },
+    { path: '/dashboard/product/:id/edit', element: sellerOnly(<EditProduct />) },
+    { path: '/dashboard/product/:id/delete', element: sellerOnly(<DeleteProduct />) },
+    { path: '/dashboard/profile', element: signedIn(<UpdateProfile />) },
 
-    {path:"/admin/how-it-works" , element: <ManageHowItWorks />},
-    {path:"/admin/how-it-works/add" , element: <AddHowItWorks />},
-    {path:"/admin/how-it-works/:id" , element: <ViewHowItWorks />},
-    {path:"/admin/how-it-works/:id/edit" , element: <EditHowItWorks />},
-
-    {path:"/admin/benefits" , element: <ManageBenefits />},
-    {path:"/admin/benefits/add" , element: <AddBenefit />},
-    {path:"/admin/benefits/:id" , element: <ViewBenefit />},
-    {path:"/admin/benefits/:id/edit" , element: <EditBenefit />},
-  
-    {path:"/admin/settings" , element: <AdminSettings />}
+    // Admin-only
+    { path: '/admin', element: adminOnly(<AdminDashboard />) },
+    { path: '/admin/users', element: adminOnly(<ManageUsers />) },
+    { path: '/admin/users/add', element: adminOnly(<AddUser />) },
+    { path: '/admin/users/edit/:id', element: adminOnly(<EditUser />) },
+    { path: '/admin/about', element: adminOnly(<ViewAbout />) },
+    { path: '/admin/about/add', element: adminOnly(<AddAbout />) },
+    { path: '/admin/about/:id/edit', element: adminOnly(<EditAbout />) },
+    { path: '/admin/about/:id/delete', element: adminOnly(<DeleteAbout />) },
+    { path: '/admin/hero', element: adminOnly(<ManageHero />) },
+    { path: '/admin/hero/add', element: adminOnly(<AddHero />) },
+    { path: '/admin/hero/:id', element: adminOnly(<ViewHero />) },
+    { path: '/admin/hero/:id/edit', element: adminOnly(<EditHero />) },
+    { path: '/admin/categories', element: adminOnly(<ManageCategories />) },
+    { path: '/admin/categories/add', element: adminOnly(<AddCategory />) },
+    { path: '/admin/categories/:id', element: adminOnly(<ViewCategory />) },
+    { path: '/admin/categories/:id/edit', element: adminOnly(<EditCategory />) },
+    { path: '/admin/how-it-works', element: adminOnly(<ManageHowItWorks />) },
+    { path: '/admin/how-it-works/add', element: adminOnly(<AddHowItWorks />) },
+    { path: '/admin/how-it-works/:id', element: adminOnly(<ViewHowItWorks />) },
+    { path: '/admin/how-it-works/:id/edit', element: adminOnly(<EditHowItWorks />) },
+    { path: '/admin/benefits', element: adminOnly(<ManageBenefits />) },
+    { path: '/admin/benefits/add', element: adminOnly(<AddBenefit />) },
+    { path: '/admin/benefits/:id', element: adminOnly(<ViewBenefit />) },
+    { path: '/admin/benefits/:id/edit', element: adminOnly(<EditBenefit />) },
+    { path: '/admin/settings', element: adminOnly(<AdminSettings />) },
 ]);
 
 
