@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Contact from "./pages/Contact";
 import Cart from "./pages/Cart";
 import Browse from "./pages/Browse";
+import Categories from "./pages/Categories";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
 import Login from "./pages/Login";
@@ -73,6 +74,9 @@ export const router = createBrowserRouter([
     { path: '/cart', element: <Cart /> },
     { path: '/browse', element: <Browse /> },
 
+    // Public Categories page
+    { path: '/categories', element: <Categories /> },
+
     // Profiles: own profile + public view by id
     { path: '/profile', element: signedIn(<Profile />) },
     { path: '/profile/:id', element: signedIn(<Profile />) },
@@ -135,7 +139,6 @@ export const router = createBrowserRouter([
 
     { path: '/admin/settings', element: adminOnly(<AdminSettings />) },
 ]);
-
 
 function App() {
     return (
