@@ -7,6 +7,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import { handleAddAdminContentFunction } from "/src/api.js";
+import { imageFileToDataUrl } from "../../utils/image.js";
 
 // Zod Validation Schema for Add Hero Form
 const heroSchema = z.object({
@@ -42,12 +43,21 @@ export default function AddHero() {
     },
   });
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => setHeroImage(String(reader.result || ""));
-    reader.readAsDataURL(file);
+    try {
+      setError("");
+      setHeroImage(
+        await imageFileToDataUrl(file, {
+          maxWidth: 1600,
+          maxHeight: 1000,
+          quality: 0.82,
+        })
+      );
+    } catch (err) {
+      setError(err.message || "Unable to read image.");
+    }
   };
 
   // Function to log valid submitted data

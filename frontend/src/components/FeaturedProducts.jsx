@@ -16,7 +16,7 @@ export default function FeaturedProducts() {
       try {
         setLoading(true);
         setError("");
-        const res = await handleGetProductsFunction();
+        const res = await handleGetProductsFunction({ limit: 4 });
         const items = Array.isArray(res.data) ? res.data : [];
         // newest first; assume Mongo ObjectId/time order is reflected by createdAt or _id
         items.sort((a, b) => {

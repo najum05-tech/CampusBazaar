@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer.jsx";
 import { Link } from "react-router-dom";
-import { handleGetLandingContentFunction } from "../api.js";
+import { handleGetAboutContentFunction } from "../api.js";
 import "../styles/about.css";
 
 const DEFAULT_ABOUT = {
@@ -30,7 +30,7 @@ export default function About() {
     let mounted = true;
     (async () => {
       try {
-        const res = await handleGetLandingContentFunction();
+        const res = await handleGetAboutContentFunction();
         if (mounted) setAbout(res.data?.about || null);
       } catch {
         if (mounted) setAbout(null);

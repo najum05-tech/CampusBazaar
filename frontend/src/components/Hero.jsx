@@ -11,8 +11,7 @@ const DEFAULT_HERO = {
   primaryButtonLink: "/browse",
   secondaryButtonText: "Sell an Item",
   secondaryButtonLink: "/sell",
-  heroImage:
-    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&q=80",
+  heroImage: "/images/desk-hero.png",
 };
 
 function Hero({ content, loading }) {

@@ -49,7 +49,7 @@ export const addProductController = async (req, res) => {
 // Edit product
 export const editProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).select('owner');
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
@@ -76,7 +76,7 @@ export const editProduct = async (req, res) => {
 // Delete product
 export const deleteProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).select('owner');
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
@@ -96,7 +96,19 @@ export const deleteProduct = async (req, res) => {
 
 export const getProducts = async (req, res) => {
   try {
-    const products = await Product.find();
+    const filter = {};
+    if (req.query.category) filter.category = req.query.category;
+
+    const query = Product.find(filter)
+      .sort({ _id: -1 })
+      .select({ images: { $slice: 1 } })
+      .lean();
+    const requestedLimit = Number.parseInt(req.query.limit, 10);
+    if (Number.isInteger(requestedLimit) && requestedLimit > 0) {
+      query.limit(Math.min(requestedLimit, 50));
+    }
+
+    const products = await query;
     res.status(200).json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -105,7 +117,10 @@ export const getProducts = async (req, res) => {
 
 export const getMyProducts = async (req, res) => {
   try {
-    const products = await Product.find({ owner: req.user.id });
+    const products = await Product.find({ owner: req.user.id })
+      .sort({ _id: -1 })
+      .select({ images: { $slice: 1 } })
+      .lean();
     res.status(200).json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -114,7 +129,7 @@ export const getMyProducts = async (req, res) => {
 
 export const getProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).lean();
 
     if (!product) {
       return res.status(404).json({ message: "Product not found" });

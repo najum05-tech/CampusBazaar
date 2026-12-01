@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { handleGetAdminContentItemFunction, handleUpdateAdminContentFunction } from "/src/api.js";
+import { imageFileToDataUrl } from "../../utils/image.js";
 
 // Zod Validation Schema for Edit Hero Form
 const editHeroSchema = z.object({
@@ -38,12 +39,21 @@ export default function EditHero() {
     resolver: zodResolver(editHeroSchema),
   });
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => setHeroImage(String(reader.result || ""));
-    reader.readAsDataURL(file);
+    try {
+      setError("");
+      setHeroImage(
+        await imageFileToDataUrl(file, {
+          maxWidth: 1600,
+          maxHeight: 1000,
+          quality: 0.82,
+        })
+      );
+    } catch (err) {
+      setError(err.message || "Unable to read image.");
+    }
   };
 
   useEffect(() => {

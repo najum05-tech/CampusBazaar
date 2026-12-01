@@ -60,8 +60,8 @@ export async function handleDeleteProductFunction(id) {
   return await API.delete(`/pages/DeleteProduct/${id}`);
 }
 
-export async function handleGetProductsFunction() {
-  return await API.get("/pages/Products");
+export async function handleGetProductsFunction(params = {}) {
+  return await API.get("/pages/Products", { params });
 }
 
 export async function handleGetMyProductsFunction() {
@@ -74,6 +74,10 @@ export async function handleGetProductFunction(id) {
 
 export async function handleGetLandingContentFunction() {
   return await API.get('/pages/Public/Landing');
+}
+
+export async function handleGetAboutContentFunction() {
+  return await API.get('/pages/Public/About');
 }
 
 export async function handleGetLandingStatsFunction() {

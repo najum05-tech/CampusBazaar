@@ -2,42 +2,59 @@
 import AdminContent from '../Models/AdminContent.js';
 import Product from '../Models/product.js';
 
-const pickActive = (items) => items.filter((item) => item?.data?.status !== 'Inactive');
+const activeContentFilter = (type) => ({ type, 'data.status': { $ne: 'Inactive' } });
+const latestContent = (type) =>
+  AdminContent.findOne(activeContentFilter(type)).sort({ _id: -1 }).lean();
+const activeContent = (type) =>
+  AdminContent.find(activeContentFilter(type)).sort({ _id: -1 }).lean();
 
 export const getLandingContent = async (req, res) => {
   try {
-    const [heroDocs, categoryDocs, howDocs, benefitDocs, ctaDocs, aboutDocs] = await Promise.all([
-      AdminContent.find({ type: 'Hero' }).sort({ _id: -1 }),
-      AdminContent.find({ type: 'Categories' }).sort({ _id: -1 }),
-      AdminContent.find({ type: 'HowItWorks' }).sort({ _id: -1 }),
-      AdminContent.find({ type: 'Benefits' }).sort({ _id: -1 }),
-      AdminContent.find({ type: 'SellCTA' }).sort({ _id: -1 }),
-      AdminContent.find({ type: 'About' }).sort({ _id: -1 }),
+    const [heroDoc, categoryDocs, howDocs, benefitDocs, ctaDoc, aboutDoc] = await Promise.all([
+      latestContent('Hero'),
+      activeContent('Categories'),
+      activeContent('HowItWorks'),
+      activeContent('Benefits'),
+      latestContent('SellCTA'),
+      latestContent('About'),
     ]);
 
-    const hero = pickActive(heroDocs)[0]?.data || null;
-    const categories = pickActive(categoryDocs).map((doc) => ({
+    const categories = categoryDocs.map((doc) => ({
       id: doc._id,
       name: doc.data?.categoryName || '',
       icon: doc.data?.iconClass || 'bi-tag',
     })).filter((c) => c.name);
-    const howItWorks = pickActive(howDocs).map((doc, index) => ({
+    const howItWorks = howDocs.map((doc, index) => ({
       id: doc._id,
       title: doc.data?.stepTitle || '',
       icon: doc.data?.iconClass || 'bi-circle',
       description: doc.data?.stepDescription || '',
       order: index,
     })).filter((s) => s.title || s.description);
-    const benefits = pickActive(benefitDocs).map((doc) => ({
+    const benefits = benefitDocs.map((doc) => ({
       id: doc._id,
       title: doc.data?.title || '',
       icon: doc.data?.iconClass || 'bi-star',
       description: doc.data?.description || '',
     })).filter((b) => b.title || b.description);
-    const cta = pickActive(ctaDocs)[0]?.data || null;
-    const about = pickActive(aboutDocs)[0]?.data || null;
 
-    res.status(200).json({ hero, categories, howItWorks, benefits, cta, about });
+    res.status(200).json({
+      hero: heroDoc?.data || null,
+      categories,
+      howItWorks,
+      benefits,
+      cta: ctaDoc?.data || null,
+      about: aboutDoc?.data || null,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getAboutContent = async (req, res) => {
+  try {
+    const aboutDoc = await latestContent('About');
+    res.status(200).json({ about: aboutDoc?.data || null });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

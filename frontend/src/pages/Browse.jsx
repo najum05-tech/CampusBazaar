@@ -25,7 +25,9 @@ export default function Browse() {
         setLoading(true);
         setError("");
 
-        const response = await handleGetProductsFunction();
+        const response = await handleGetProductsFunction(
+          selectedCategory ? { category: selectedCategory } : {}
+        );
 
         setProducts(
           Array.isArray(response.data) ? response.data : []
@@ -43,7 +45,7 @@ export default function Browse() {
     };
 
     fetchProducts();
-  }, []);
+  }, [selectedCategory]);
 
   const filteredProducts = useMemo(() => {
     if (!selectedCategory) return products;

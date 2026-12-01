@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import "../../styles/Dashboard/addproduct.css";
 import "../../styles/Dashboard/product-actions.css";
 import { handleGetAdminContentItemFunction, handleUpdateAdminContentFunction } from "/src/api.js";
+import { imageFileToDataUrl } from "../../utils/image.js";
 
 // Zod Validation Schema for Edit About Form
 const editAboutSchema = z.object({
@@ -36,17 +37,21 @@ export default function EditAbout() {
     resolver: zodResolver(editAboutSchema),
   });
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image file.");
-      return;
+    try {
+      setError("");
+      setAboutImage(
+        await imageFileToDataUrl(file, {
+          maxWidth: 1200,
+          maxHeight: 900,
+          quality: 0.8,
+        })
+      );
+    } catch (err) {
+      setError(err.message || "Please select a valid image file.");
     }
-    setError("");
-    const reader = new FileReader();
-    reader.onloadend = () => setAboutImage(String(reader.result || ""));
-    reader.readAsDataURL(file);
   };
 
   useEffect(() => {

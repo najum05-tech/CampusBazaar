@@ -1,6 +1,5 @@
 // import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { StrictMode } from 'react'
 import { RouterProvider } from 'react-router-dom'
 // import { createBrowserRouter } from 'react-router-dom'
 
@@ -16,7 +15,5 @@ import './styles/global.css'
 // import { createBrowserRouter } from 'react-router-dom'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+  <RouterProvider router={router} />,
   )

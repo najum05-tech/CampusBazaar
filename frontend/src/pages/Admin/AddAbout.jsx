@@ -7,6 +7,7 @@ import AdminLayout from "../Admin/AdminLayout.jsx";
 import "../../styles/Dashboard/addproduct.css";
 import { useNavigate } from "react-router-dom";
 import { handleAddAdminContentFunction } from "/src/api.js";
+import { imageFileToDataUrl } from "../../utils/image.js";
 
 // 1. Zod Validation Schema for Add About Form
 const aboutSchema = z.object({
@@ -33,17 +34,21 @@ export default function AddAbout() {
     resolver: zodResolver(aboutSchema),
   });
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image file.");
-      return;
+    try {
+      setError("");
+      setAboutImage(
+        await imageFileToDataUrl(file, {
+          maxWidth: 1200,
+          maxHeight: 900,
+          quality: 0.8,
+        })
+      );
+    } catch (err) {
+      setError(err.message || "Please select a valid image file.");
     }
-    setError("");
-    const reader = new FileReader();
-    reader.onloadend = () => setAboutImage(String(reader.result || ""));
-    reader.readAsDataURL(file);
   };
 
   // 3. Function to log valid submitted data

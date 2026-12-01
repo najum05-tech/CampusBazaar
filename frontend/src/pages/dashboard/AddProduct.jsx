@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import DashboardLayout from "../../pages/dashboard/DashboardLayout.jsx";
 import "../../styles/Dashboard/addproduct.css";
 import {handleMyAddProductFunction} from "/src/api.js";
+import { imageFileToDataUrl } from "../../utils/image.js";
 import { useNavigate } from "react-router-dom";
 
 // Zod Validation Schema for Add Product Form
@@ -78,12 +79,13 @@ export default function AddProduct() {
     setSubmitSuccess("");
     try {
         const imageData = await Promise.all(
-          images.map((image) => new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(reader.error);
-            reader.readAsDataURL(image);
-          }))
+          images.map((image) =>
+            imageFileToDataUrl(image, {
+              maxWidth: 1200,
+              maxHeight: 1200,
+              quality: 0.8,
+            })
+          )
         );
         const response = await handleMyAddProductFunction({ ...data, images: imageData });
         if (response.status === 201) {
