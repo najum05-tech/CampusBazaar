@@ -92,19 +92,56 @@ export async function handleUpdateProfileFunction(id, data) {
   return await API.put(`/pages/Profile/${id}`, data);
 }
 
+// Contact
 export async function handleContactFunction(data) {
   return await API.post('/pages/Contact', data);
 }
 
-export async function handleAdminUsersFunction() { return await API.get('/pages/Admin/Users'); }
-export async function handleAdminUserFunction(data) { return await API.post('/pages/Admin/Users', data); }
-export async function handleUpdateAdminUserFunction(id, data) { return await API.put(`/pages/Admin/Users/${id}`, data); }
-export async function handleDeleteAdminUserFunction(id) { return await API.delete(`/pages/Admin/Users/${id}`); }
-export async function handleAdminContentFunction(type) { return await API.get(`/pages/Admin/${type}`); }
-export async function handleGetAdminContentItemFunction(type, id) { return await API.get(`/pages/Admin/${type}/${id}`); }
-export async function handleAddAdminContentFunction(type, data) { return await API.post(`/pages/Admin/${type}`, data); }
-export async function handleUpdateAdminContentFunction(type, id, data) { return await API.put(`/pages/Admin/${type}/${id}`, data); }
-export async function handleDeleteAdminContentFunction(type, id) { return await API.delete(`/pages/Admin/${type}/${id}`); }
-export async function handleGetAdminUserFunction(id) { return await API.get(`/pages/Admin/Users/${id}`); }
+// Admin Users
+export async function handleAdminUsersFunction() {
+  return await API.get('/pages/Admin/Users');
+}
+
+export async function handleAdminUserFunction(data) {
+  return await API.post('/pages/Admin/Users', data);
+}
+
+export async function handleUpdateAdminUserFunction(id, data) {
+  return await API.put(`/pages/Admin/Users/${id}`, data);
+}
+
+export async function handleDeleteAdminUserFunction(id) {
+  return await API.delete(`/pages/Admin/Users/${id}`);
+}
+
+export async function handleGetAdminUserFunction(id) {
+  return await API.get(`/pages/Admin/Users/${id}`);
+}
+
+// Admin Messages
+export async function handleAdminMessagesFunction() {
+  return await API.get('/pages/Admin/Messages');
+}
+
+// Admin Content
+export async function handleAdminContentFunction(type) {
+  return await API.get(`/pages/Admin/${type}`);
+}
+
+export async function handleGetAdminContentItemFunction(type, id) {
+  return await API.get(`/pages/Admin/${type}/${id}`);
+}
+
+export async function handleAddAdminContentFunction(type, data) {
+  return await API.post(`/pages/Admin/${type}`, data);
+}
+
+export async function handleUpdateAdminContentFunction(type, id, data) {
+  return await API.put(`/pages/Admin/${type}/${id}`, data);
+}
+
+export async function handleDeleteAdminContentFunction(type, id) {
+  return await API.delete(`/pages/Admin/${type}/${id}`);
+}
 
 export default API;

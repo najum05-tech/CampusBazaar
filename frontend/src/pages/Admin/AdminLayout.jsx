@@ -6,6 +6,7 @@ export default function AdminLayout({ activePage, children }) {
   const navItems = [
     { key: "overview", to: "/admin", icon: "bi-grid", label: "Overview" },
     { key: "users", to: "/admin/users", icon: "bi-people", label: "Manage Users" },
+    { key: "messages", to: "/admin/messages", icon: "bi-envelope", label: "Messages" },
     { key: "hero", to: "/admin/hero", icon: "bi-layout-text-window", label: "Hero Section" },
     { key: "categories", to: "/admin/categories", icon: "bi-tags", label: "Categories" },
     { key: "how-it-works", to: "/admin/how-it-works", icon: "bi-diagram-3", label: "How It Works" },
@@ -75,7 +76,14 @@ export default function AdminLayout({ activePage, children }) {
           </div>
 
           <div className="admin-user">
-            <Link to="/profile" className="user-avatar" style={{ textDecoration: "none", color: "inherit" }} title="My Profile">AD</Link>
+            <Link
+              to="/profile"
+              className="user-avatar"
+              style={{ textDecoration: "none", color: "inherit" }}
+              title="My Profile"
+            >
+              AD
+            </Link>
             <div className="user-name">Admin</div>
           </div>
         </header>
