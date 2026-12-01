@@ -1,15 +1,29 @@
 // src/components/SellCTA.jsx
 import { Link } from "react-router-dom";
-export default function SellCTA() {
+
+const isLoggedIn = () => !!localStorage.getItem("token");
+
+const DEFAULT_CTA = {
+  heading: "Got something to sell?",
+  description: "List your item in minutes and reach students on your campus.",
+  buttonText: "Sell an Item",
+  buttonLink: "/sell",
+};
+
+export default function SellCTA({ content, loading }) {
+  const cta = { ...DEFAULT_CTA, ...(content || {}) };
+  const to = cta.buttonLink || "/sell";
+
   return (
     <section className="section sell-cta">
       <div className="container">
         <div className="sell-cta-box text-center">
-          <h2>Got something to sell?</h2>
-          <p>List your item in minutes and reach students on your campus.</p>
-          <Link to="/sell" className="btn-primary-custom">
-            <i className="bi bi-plus-lg"></i> Sell an Item
+          <h2>{cta.heading}</h2>
+          <p>{cta.description}</p>
+          <Link to={to} className="btn-primary-custom">
+            <i className="bi bi-plus-lg"></i> {cta.buttonText}
           </Link>
+          {loading && <p className="text-muted mt-3 mb-0">Loading...</p>}
         </div>
       </div>
     </section>

@@ -72,6 +72,14 @@ export async function handleGetProductFunction(id) {
   return await API.get(`/pages/Product/${id}`);
 }
 
+export async function handleGetLandingContentFunction() {
+  return await API.get('/pages/Public/Landing');
+}
+
+export async function handleGetLandingStatsFunction() {
+  return await API.get('/pages/Public/Stats');
+}
+
 export async function handleGetProfileFunction(id) {
   return await API.get(`/pages/Profile/${id}`);
 }

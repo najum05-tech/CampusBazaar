@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -14,6 +15,8 @@ export default function Browse() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchParams] = useSearchParams();
+  const selectedCategory = searchParams.get("category") || "";
 
   // Fetch products from MongoDB when the page loads
   useEffect(() => {
@@ -42,6 +45,13 @@ export default function Browse() {
     fetchProducts();
   }, []);
 
+  const filteredProducts = useMemo(() => {
+    if (!selectedCategory) return products;
+    return products.filter(
+      (product) => (product.category || "").toLowerCase() === selectedCategory.toLowerCase()
+    );
+  }, [products, selectedCategory]);
+
   return (
     <>
       <Navbar />
@@ -64,15 +74,15 @@ export default function Browse() {
           </div>
 
           {/* Results Heading */}
-          {!loading && !error && products.length > 0 && (
+          {!loading && !error && filteredProducts.length > 0 && (
             <div className="browse-results">
               <div>
-                <h5>All Products</h5>
+                <h5>{selectedCategory ? `${selectedCategory} Products` : "All Products"}</h5>
                 <p>Find something useful for your campus life.</p>
               </div>
 
               <span className="browse-count">
-                {products.length} products found
+                {filteredProducts.length} products found
               </span>
             </div>
           )}
@@ -112,23 +122,24 @@ export default function Browse() {
           )}
 
           {/* Empty State */}
-          {!loading && !error && products.length === 0 && (
+          {!loading && !error && filteredProducts.length === 0 && (
             <div className="browse-message">
               <i className="bi bi-box-seam"></i>
 
               <h5>No products available</h5>
 
               <p>
-                There are no products listed yet.
-                Be the first one to add a product!
+                {selectedCategory
+                  ? `No products found in ${selectedCategory}.`
+                  : "There are no products listed yet. Be the first one to add a product!"}
               </p>
             </div>
           )}
 
           {/* Products Grid */}
-          {!loading && !error && products.length > 0 && (
+          {!loading && !error && filteredProducts.length > 0 && (
             <div className="row g-3">
-              {products.map((product) => (
+              {filteredProducts.map((product) => (
                 <div
                   className="col-6 col-md-4 col-lg-3"
                   key={product._id}

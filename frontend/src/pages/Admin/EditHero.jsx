@@ -14,7 +14,11 @@ const editHeroSchema = z.object({
   titleLine2: z.string().min(1, "Title Line 2 is required"),
   description: z.string().min(1, "Description is required"),
   primaryButtonText: z.string().min(1, "Primary Button Text is required"),
+  primaryButtonLink: z.string().optional(),
   secondaryButtonText: z.string().min(1, "Secondary Button Text is required"),
+  secondaryButtonLink: z.string().optional(),
+  categoryLabels: z.string().optional(),
+  heroImage: z.string().optional(),
   status: z.string().min(1, "Status is required"),
 });
 
@@ -22,34 +26,60 @@ export default function EditHero() {
   const { id } = useParams();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [heroImage, setHeroImage] = useState("");
 
   // Connect Zod to react-hook-form
   const {
     register,
     handleSubmit,
     formState: { errors },
-    setValues,
+    setValue,
   } = useForm({
     resolver: zodResolver(editHeroSchema),
   });
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setHeroImage(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     const loadContent = async () => {
       try {
         const response = await handleGetAdminContentItemFunction("Hero", id);
-        setValues(response.data.data || response.data);
+        const data = response.data.data || response.data;
+        const labels = Array.isArray(data.categoryLabels) ? data.categoryLabels.join(", ") : (data.categoryLabels || "");
+        setValue("smallLabel", data.smallLabel || "");
+        setValue("titleLine1", data.titleLine1 || "");
+        setValue("titleLine2", data.titleLine2 || "");
+        setValue("description", data.description || "");
+        setValue("primaryButtonText", data.primaryButtonText || "");
+        setValue("primaryButtonLink", data.primaryButtonLink || "/browse");
+        setValue("secondaryButtonText", data.secondaryButtonText || "");
+        setValue("secondaryButtonLink", data.secondaryButtonLink || "/sell");
+        setValue("categoryLabels", labels);
+        setValue("status", data.status || "Active");
+        setHeroImage(data.heroImage || "");
       } catch (err) {
         setError(err.response?.data?.message || "Unable to load content");
       }
     };
     loadContent();
-  }, [id]);
+  }, [id, setValue]);
 
   const handleMySubmissionFormFunction = async (data) => {
     setMessage("");
     setError("");
     try {
-      await handleUpdateAdminContentFunction("Hero", id, data);
+      const payload = {
+        ...data,
+        heroImage,
+        categoryLabels: (data.categoryLabels || "").split(",").map((s) => s.trim()).filter(Boolean),
+      };
+      await handleUpdateAdminContentFunction("Hero", id, payload);
       setMessage("Changes saved successfully.");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to save changes.");
@@ -127,6 +157,13 @@ export default function EditHero() {
             </div>
 
             <div className="form-group">
+              <label>Primary Button Link</label>
+              <input type="text" {...register("primaryButtonLink")} />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
               <label className={errors.secondaryButtonText ? "label-alert" : ""}>
                 {errors.secondaryButtonText?.message}
               </label>
@@ -136,6 +173,16 @@ export default function EditHero() {
                 {...register("secondaryButtonText")}
               />
             </div>
+
+            <div className="form-group">
+              <label>Secondary Button Link</label>
+              <input type="text" {...register("secondaryButtonLink")} />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>Category Labels (comma separated)</label>
+            <input type="text" {...register("categoryLabels")} />
           </div>
 
           <div className="form-group">
@@ -155,9 +202,10 @@ export default function EditHero() {
             <label>Hero Image</label>
             <label className="upload-box">
               <i className="bi bi-cloud-arrow-up"></i>
-              Click to upload a new hero image
-              <input type="file" accept="image/*" hidden />
+              {heroImage ? "Change hero image" : "Click to upload a new hero image"}
+              <input type="file" accept="image/*" hidden onChange={handleImageChange} />
             </label>
+            {heroImage && <img src={heroImage} alt="Hero preview" style={{ marginTop: 12, maxWidth: 240, borderRadius: 8 }} />}
           </div>
 
           <div className="form-actions">

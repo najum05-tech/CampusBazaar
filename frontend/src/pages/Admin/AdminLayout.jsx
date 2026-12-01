@@ -10,6 +10,7 @@ export default function AdminLayout({ activePage, children }) {
     { key: "categories", to: "/admin/categories", icon: "bi-tags", label: "Categories" },
     { key: "how-it-works", to: "/admin/how-it-works", icon: "bi-diagram-3", label: "How It Works" },
     { key: "benefits", to: "/admin/benefits", icon: "bi-stars", label: "Why CampusBazaar" },
+    { key: "sell-cta", to: "/admin/sell-cta", icon: "bi-megaphone", label: "Sell CTA" },
     { key: "about", to: "/admin/about", icon: "bi-info-circle", label: "About" },
     { key: "profile", to: "/profile", icon: "bi-person", label: "My Profile" },
     { key: "settings", to: "/admin/settings", icon: "bi-gear", label: "Settings" },

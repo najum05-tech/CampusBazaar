@@ -8,6 +8,7 @@ import productRoutes from './Routes/productRoutes.js';
 import profileRoutes from './Routes/profileRoutes.js';
 import contactRoutes from './Routes/contactRoutes.js';
 import adminRoutes from './Routes/adminRoutes.js';
+import publicRoutes from './Routes/publicRoutes.js';
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use('/pages', loginRoutes);
 app.use('/pages', productRoutes);
 app.use('/pages', profileRoutes);
 app.use('/pages', contactRoutes);
+app.use('/pages', publicRoutes);
 app.use('/pages', adminRoutes);
 
 

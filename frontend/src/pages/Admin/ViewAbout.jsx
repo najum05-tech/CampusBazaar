@@ -64,6 +64,9 @@ export default function ViewAbout() {
 
             <span className="view-product-category">About Us</span>
             <h2>{d ? d.pageTitle : "Who We Are"}</h2>
+            {d?.aboutImage && (
+              <img src={d.aboutImage} alt="About" style={{ width: "100%", maxWidth: 420, borderRadius: 12, marginTop: 12 }} />
+            )}
 
             <div className="view-product-divider"></div>
 

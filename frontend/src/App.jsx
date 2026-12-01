@@ -53,6 +53,11 @@ import AddBenefit from "./pages/Admin/AddBenefit";
 import ViewBenefit from "./pages/Admin/ViewBenefit";
 import EditBenefit from "./pages/Admin/EditBenefit";
 
+import ManageSellCTA from "./pages/Admin/ManageSellCTA";
+import AddSellCTA from "./pages/Admin/AddSellCTA";
+import ViewSellCTA from "./pages/Admin/ViewSellCTA";
+import EditSellCTA from "./pages/Admin/EditSellCTA";
+
 import AdminSettings from "./pages/Admin/AdminSettings";
 
 const sellerOnly = (node) => <RoleRoute allow={['Seller']}>{node}</RoleRoute>;
@@ -113,6 +118,10 @@ export const router = createBrowserRouter([
     { path: '/admin/benefits/add', element: adminOnly(<AddBenefit />) },
     { path: '/admin/benefits/:id', element: adminOnly(<ViewBenefit />) },
     { path: '/admin/benefits/:id/edit', element: adminOnly(<EditBenefit />) },
+    { path: '/admin/sell-cta', element: adminOnly(<ManageSellCTA />) },
+    { path: '/admin/sell-cta/add', element: adminOnly(<AddSellCTA />) },
+    { path: '/admin/sell-cta/:id', element: adminOnly(<ViewSellCTA />) },
+    { path: '/admin/sell-cta/:id/edit', element: adminOnly(<EditSellCTA />) },
     { path: '/admin/settings', element: adminOnly(<AdminSettings />) },
 ]);
 

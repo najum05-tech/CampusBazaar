@@ -16,12 +16,14 @@ const aboutSchema = z.object({
   mission: z.string().min(1, "Mission is required"),
   vision: z.string().min(1, "Vision is required"),
   values: z.string().min(1, "Values are required"),
+  aboutImage: z.string().optional(),
 });
 
 export default function AddAbout() {
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [aboutImage, setAboutImage] = useState("");
   // 2. Connect Zod to react-hook-form
   const {
     register,
@@ -31,12 +33,25 @@ export default function AddAbout() {
     resolver: zodResolver(aboutSchema),
   });
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      return;
+    }
+    setError("");
+    const reader = new FileReader();
+    reader.onloadend = () => setAboutImage(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  };
+
   // 3. Function to log valid submitted data
   const handleMySubmissionFormFunction = async (data) => {
     setMessage("");
     setError("");
     try {
-      await handleAddAdminContentFunction("About", data);
+      await handleAddAdminContentFunction("About", { ...data, aboutImage });
       setMessage("About content added successfully.");
       setTimeout(() => navigate("/admin/about"), 1000);
     } catch (err) {
@@ -137,9 +152,10 @@ export default function AddAbout() {
             <label>About Image</label>
             <label className="upload-box">
               <i className="bi bi-cloud-arrow-up"></i>
-              Drag &amp; drop image or click to upload
-              <input type="file" accept="image/*" hidden />
+              {aboutImage ? "Change about image" : "Drag & drop image or click to upload"}
+              <input type="file" accept="image/*" hidden onChange={handleImageChange} />
             </label>
+            {aboutImage && <img src={aboutImage} alt="About preview" style={{ marginTop: 12, maxWidth: 280, borderRadius: 8 }} />}
           </div>
 
           <div className="form-actions">

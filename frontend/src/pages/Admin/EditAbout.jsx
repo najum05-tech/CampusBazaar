@@ -17,40 +17,62 @@ const editAboutSchema = z.object({
   mission: z.string().min(1, "Mission is required"),
   vision: z.string().min(1, "Vision is required"),
   values: z.string().min(1, "Values are required"),
+  aboutImage: z.string().optional(),
 });
 
 export default function EditAbout() {
   const { id } = useParams();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [aboutImage, setAboutImage] = useState("");
 
   // Connect Zod to react-hook-form
   const {
     register,
     handleSubmit,
     formState: { errors },
-    setValues,
+    setValue,
   } = useForm({
     resolver: zodResolver(editAboutSchema),
   });
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      return;
+    }
+    setError("");
+    const reader = new FileReader();
+    reader.onloadend = () => setAboutImage(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     const loadContent = async () => {
       try {
         const response = await handleGetAdminContentItemFunction("About", id);
-        setValues(response.data.data || response.data);
+        const data = response.data.data || response.data;
+        setValue("pageTitle", data.pageTitle || "");
+        setValue("shortIntro", data.shortIntro || "");
+        setValue("ourStory", data.ourStory || "");
+        setValue("mission", data.mission || "");
+        setValue("vision", data.vision || "");
+        setValue("values", data.values || "");
+        setAboutImage(data.aboutImage || "");
       } catch (err) {
         setError(err.response?.data?.message || "Unable to load content");
       }
     };
     loadContent();
-  }, [id]);
+  }, [id, setValue]);
 
   const handleMySubmissionFormFunction = async (data) => {
     setMessage("");
     setError("");
     try {
-      await handleUpdateAdminContentFunction("About", id, data);
+      await handleUpdateAdminContentFunction("About", id, { ...data, aboutImage });
       setMessage("Changes saved successfully.");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to save changes.");
@@ -149,9 +171,10 @@ export default function EditAbout() {
               <label>About Image</label>
               <label className="upload-box">
                 <i className="bi bi-cloud-arrow-up"></i>
-                Drag & drop image or click to upload
-                <input type="file" accept="image/*" hidden />
+                {aboutImage ? "Change about image" : "Drag & drop image or click to upload"}
+                <input type="file" accept="image/*" hidden onChange={handleImageChange} />
               </label>
+              {aboutImage && <img src={aboutImage} alt="About preview" style={{ marginTop: 12, maxWidth: 280, borderRadius: 8 }} />}
             </div>
 
             <div className="form-actions">

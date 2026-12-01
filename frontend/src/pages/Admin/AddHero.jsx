@@ -15,7 +15,11 @@ const heroSchema = z.object({
   titleLine2: z.string().min(1, "Title Line 2 is required"),
   description: z.string().min(1, "Description is required"),
   primaryButtonText: z.string().min(1, "Primary Button Text is required"),
+  primaryButtonLink: z.string().optional(),
   secondaryButtonText: z.string().min(1, "Secondary Button Text is required"),
+  secondaryButtonLink: z.string().optional(),
+  categoryLabels: z.string().optional(),
+  heroImage: z.string().optional(),
   status: z.string().min(1, "Status is required"),
 });
 
@@ -23,6 +27,7 @@ export default function AddHero() {
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [heroImage, setHeroImage] = useState("");
   // Connect Zod to react-hook-form
   const {
     register,
@@ -30,14 +35,35 @@ export default function AddHero() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(heroSchema),
+    defaultValues: {
+      primaryButtonLink: "/browse",
+      secondaryButtonLink: "/sell",
+      categoryLabels: "BUY, SELL, EXCHANGE, CONNECT",
+    },
   });
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setHeroImage(String(reader.result || ""));
+    reader.readAsDataURL(file);
+  };
 
   // Function to log valid submitted data
   const handleMySubmissionFormFunction = async (data) => {
     setMessage("");
     setError("");
     try {
-      await handleAddAdminContentFunction("Hero", data);
+      const payload = {
+        ...data,
+        heroImage,
+        categoryLabels: (data.categoryLabels || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      };
+      await handleAddAdminContentFunction("Hero", payload);
       setMessage("Hero content added successfully.");
       setTimeout(() => navigate("/admin/hero"), 1000);
     } catch (err) {
@@ -122,6 +148,13 @@ export default function AddHero() {
             </div>
 
             <div className="form-group">
+              <label>Primary Button Link</label>
+              <input type="text" placeholder="/browse" {...register("primaryButtonLink")} />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
               <label className={errors.secondaryButtonText ? "label-alert" : ""}>
                 {errors.secondaryButtonText?.message}
               </label>
@@ -132,6 +165,16 @@ export default function AddHero() {
                 {...register("secondaryButtonText")}
               />
             </div>
+
+            <div className="form-group">
+              <label>Secondary Button Link</label>
+              <input type="text" placeholder="/sell or /dashboard/add-product" {...register("secondaryButtonLink")} />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>Category Labels (comma separated)</label>
+            <input type="text" placeholder="BUY, SELL, EXCHANGE, CONNECT" {...register("categoryLabels")} />
           </div>
 
           <div className="form-group">
@@ -151,9 +194,10 @@ export default function AddHero() {
             <label>Hero Image</label>
             <label className="upload-box">
               <i className="bi bi-cloud-arrow-up"></i>
-              Click to upload hero image
-              <input type="file" accept="image/*" hidden />
+              {heroImage ? "Change hero image" : "Click to upload hero image"}
+              <input type="file" accept="image/*" hidden onChange={handleImageChange} />
             </label>
+            {heroImage && <img src={heroImage} alt="Hero preview" style={{ marginTop: 12, maxWidth: 240, borderRadius: 8 }} />}
           </div>
 
 
