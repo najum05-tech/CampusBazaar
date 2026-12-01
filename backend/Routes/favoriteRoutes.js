@@ -1,5 +1,6 @@
+
 import express from "express";
-import { requireAuth, authorize } from "../Middleware/authMiddleware.js";
+import { requireAuth } from "../Middleware/authMiddleware.js";
 
 import {
   getFavorites,
@@ -10,32 +11,12 @@ import {
 
 const router = express.Router();
 
-router.get(
-  "/Favorites/Ids",
-  requireAuth,
-  authorize("Buyer", "Seller"),
-  getFavoriteIds
-);
+router.get("/Favorites/Ids", requireAuth, getFavoriteIds);
 
-router.get(
-  "/Favorites",
-  requireAuth,
-  authorize("Buyer", "Seller"),
-  getFavorites
-);
+router.get("/Favorites", requireAuth, getFavorites);
 
-router.post(
-  "/Favorites/:productId",
-  requireAuth,
-  authorize("Buyer", "Seller"),
-  addFavorite
-);
+router.post("/Favorites/:productId", requireAuth, addFavorite);
 
-router.delete(
-  "/Favorites/:productId",
-  requireAuth,
-  authorize("Buyer", "Seller"),
-  removeFavorite
-);
+router.delete("/Favorites/:productId", requireAuth, removeFavorite);
 
 export default router;
