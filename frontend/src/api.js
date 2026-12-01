@@ -16,6 +16,7 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     const url = error.config?.url || "";
+
     if (
       error.response?.status === 401 &&
       !url.includes("/Login") &&
@@ -24,10 +25,12 @@ API.interceptors.response.use(
       localStorage.removeItem("token");
       localStorage.removeItem("role");
       localStorage.removeItem("userId");
+
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";
       }
     }
+
     return Promise.reject(error);
   }
 );
@@ -70,6 +73,23 @@ export async function handleGetMyProductsFunction() {
 
 export async function handleGetProductFunction(id) {
   return await API.get(`/pages/Product/${id}`);
+}
+
+// Favorites
+export async function handleGetFavoritesFunction() {
+  return await API.get("/pages/Favorites");
+}
+
+export async function handleGetFavoriteIdsFunction() {
+  return await API.get("/pages/Favorites/Ids");
+}
+
+export async function handleAddFavoriteFunction(productId) {
+  return await API.post(`/pages/Favorites/${productId}`);
+}
+
+export async function handleRemoveFavoriteFunction(productId) {
+  return await API.delete(`/pages/Favorites/${productId}`);
 }
 
 export async function handleGetLandingContentFunction() {

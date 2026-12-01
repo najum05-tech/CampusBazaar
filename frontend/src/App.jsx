@@ -14,6 +14,7 @@ import EditProfile from "./pages/EditProfile";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/dashboard/Dashboard";
+import Favorites from "./pages/dashboard/Favorites";
 
 import AddProduct from "./pages/dashboard/AddProduct";
 import Listings from "./pages/dashboard/Listings";
@@ -89,6 +90,7 @@ export const router = createBrowserRouter([
     { path: '/dashboard', element: <DashboardRedirect /> },
     { path: '/buyer/dashboard', element: <RoleRoute allow={['Buyer']}><Dashboard /></RoleRoute> },
     { path: '/seller/dashboard', element: sellerOnly(<Dashboard />) },
+    { path: '/dashboard/favorites', element: sellerOrBuyer(<Favorites />) },
 
     // Buyer/Seller listing management
     { path: '/dashboard/add-product', element: sellerOrBuyer(<AddProduct />) },
