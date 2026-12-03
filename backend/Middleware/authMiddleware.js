@@ -3,7 +3,7 @@ import { verifyAccessToken } from '../Utils/tokens.js';
 import Signup from '../Models/Signup.js';
 
 // Verify JWT token and retrieve the user's current database role
-export const requireAuth = async (req, res, next) => {
+export const requireAuth = async (req, res, next) => {    // control flow pass karne k liye istimal hota hai
     try {
         const authHeader = req.headers.authorization;
 

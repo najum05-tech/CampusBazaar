@@ -41,8 +41,9 @@ app.use('/pages', productRoutes);
 app.use('/pages', profileRoutes);
 app.use('/pages', contactRoutes);
 app.use('/pages', publicRoutes);
-app.use('/pages', adminRoutes);
 app.use('/pages', favoriteRoutes);
+app.use('/pages', adminRoutes);
+
 
 const PORT = process.env.PORT || process.env.port || 5000;
 
