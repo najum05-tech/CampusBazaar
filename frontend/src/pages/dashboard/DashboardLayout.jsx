@@ -1,37 +1,16 @@
+
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useContext } from "react";
 
 import "../../styles/dashboard.css";
-
-import {
-  getRole,
-  dashboardFor,
-  getUserId,
-  getUserName,
-} from "../../auth/roleAccess.js";
-
-import { handleGetProfileFunction } from "/src/api.js";
+import { UserContext } from "../../context/UserContext";
+import { dashboardFor } from "../../auth/roleAccess.js";
 
 export default function DashboardLayout({ activePage, children }) {
-  const role = getRole();
-  const [userName, setUserName] = useState(getUserName());
+  const { user, setUser } = useContext(UserContext);
 
-  useEffect(() => {
-    const userId = getUserId();
-
-    if (!userId) return;
-
-    handleGetProfileFunction(userId)
-      .then(({ data }) => {
-        const name = data?.fullName || "";
-
-        if (name) {
-          setUserName(name);
-          localStorage.setItem("userName", name);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const role = user?.role;
+  const userName = user?.fullName;
 
   const navItems = [
     {
@@ -39,6 +18,13 @@ export default function DashboardLayout({ activePage, children }) {
       href: dashboardFor(role),
       icon: "bi-grid",
       label: "Dashboard",
+    },
+
+    {
+      key: "frontstore",
+      href: "/",
+      icon: "bi-shop",
+      label: "Frontstore",
     },
 
     ...((role === "Buyer" || role === "Seller") ? [
@@ -92,11 +78,21 @@ export default function DashboardLayout({ activePage, children }) {
     },
   ];
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+
+    setUser(null);
+  };
+
   return (
     <div className="dashboard-page">
       <aside className="dashboard-sidebar">
+
         <div>
-          <Link className="navbar-brand dashboard-logo" to="#">
+          <Link className="navbar-brand dashboard-logo" to="/">
             <div className="logo-icon">
               <i className="bi bi-mortarboard-fill"></i>
             </div>
@@ -139,20 +135,17 @@ export default function DashboardLayout({ activePage, children }) {
           <Link
             to="/login"
             className="dashboard-nav-item logout-item"
-            onClick={() => {
-              localStorage.removeItem("token");
-              localStorage.removeItem("role");
-              localStorage.removeItem("userId");
-              localStorage.removeItem("userName");
-            }}
+            onClick={handleLogout}
           >
             <i className="bi bi-box-arrow-left"></i>
             <span>Log out</span>
           </Link>
         </div>
+
       </aside>
 
       <main className="dashboard-main">
+
         <header className="dashboard-header">
           <div className="dashboard-search">
             <i className="bi bi-search"></i>
@@ -187,6 +180,7 @@ export default function DashboardLayout({ activePage, children }) {
         <div className="dashboard-content">
           {children}
         </div>
+
       </main>
     </div>
   );
