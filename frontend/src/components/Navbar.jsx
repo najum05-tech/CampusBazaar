@@ -1,17 +1,23 @@
 import '../styles/Navbar.css';
 import { Link, useNavigate } from "react-router-dom";
-import { getToken, getRole, dashboardFor } from "../auth/roleAccess.js";
+//import { getToken, getRole, dashboardFor } from "../auth/roleAccess.js";
+import { useContext } from "react";
+import { UserContext } from "../context/UserContext";
+import { dashboardFor } from "../auth/roleAccess.js";
 
 function Navbar() {
   const navigate = useNavigate();
-  const token = getToken();
-  const role = getRole();
+  const { user, setUser } = useContext(UserContext);
 
+  const token = localStorage.getItem("token");
+  const role = user?.role;
   function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("userId");
     localStorage.removeItem("userName");
+
+    setUser(null);
     navigate("/login");
   }
 
