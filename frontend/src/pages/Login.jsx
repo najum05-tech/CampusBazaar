@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { UserContext } from "../context/UserContext";
 import "../styles/login.css";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -18,6 +19,7 @@ const loginSchema = z.object({
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const { setUser } = useContext(UserContext);
 
   const {
     register,
@@ -40,6 +42,12 @@ async function handleMyLoginFormFunction(data) {
             localStorage.setItem('token', response.data.token);
             localStorage.setItem('role', response.data.user.role);
             localStorage.setItem('userName', response.data.user.fullName || '');
+
+            setUser({
+                id: response.data.user.id,
+                fullName: response.data.user.fullName,
+                role: response.data.user.role,
+            });
             navigate("/");
         }
     } catch (error) {
